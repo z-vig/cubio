@@ -1,13 +1,13 @@
 [project]
 name = "cubio"
-version = "0.1.5"
+version = "0.1.7"
 description = "A fully typed and pydantic-compatible framework for reading and writing geospatial data cubes."
 authors = [
     {name = "Z.M. Vig",email = "zvig@umd.edu"}
 ]
 license = {text = "LICENSE"}
 readme = "README.md"
-requires-python = ">=3.13,<4"
+requires-python = ">=3.13,<3.14"
 dependencies = [
     "rasterio (>=1.5.0,<2.0.0)",
     "pydantic (>=2.12.5,<3.0.0)",
