@@ -2,9 +2,9 @@ from pathlib import Path
 from typing import Literal
 from uuid import UUID, uuid4
 
-import fiona  # type: ignore
+import fiona
 from pydantic import BaseModel, Field
-from shapely.geometry import Polygon, mapping  # type: ignore
+from shapely.geometry import Polygon, mapping
 
 from cubio.types import BBoxDict
 
@@ -191,30 +191,25 @@ def to_csv(bbox: list[BoundingBoxModel], dst_fp: Path | str) -> None:
         f.write(
             "Region, Left_Longitude, Bottom_Latitude, Right_Longitude, Top_Latitude\n"
         )
-        for i in bbox:
-            f.write(i.as_csv_row())
+        f.writelines(i.as_csv_row() for i in bbox)
 
 
 def _bboxes_are_unique(bbox1: BoundingBoxModel, bbox2: BoundingBoxModel) -> bool:
-    if (
+    return (
         bbox1.left == bbox2.left
         and bbox1.right == bbox2.right
         and bbox1.top == bbox2.top
         and bbox1.bottom == bbox2.bottom
-    ):
-        return False
-    return True
+    )
 
 
 def _bboxes_overlap(bbox1: BoundingBoxModel, bbox2: BoundingBoxModel) -> bool:
-    if (
+    return (
         bbox1.left < bbox2.right
         and bbox2.left < bbox1.right
         and bbox1.bottom < bbox2.top
         and bbox2.bottom < bbox1.top
-    ):
-        return True
-    return False
+    )
 
 
 def bbox_intersection(

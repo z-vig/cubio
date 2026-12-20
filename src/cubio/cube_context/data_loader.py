@@ -6,6 +6,7 @@ import dask.array as dsk_array
 import numpy as np
 import tifffile as tiff
 import xarray as xr
+
 from cubio.cube_data import CubeData
 from cubio.cube_dims import CubeDims
 from cubio.types import (
@@ -18,11 +19,7 @@ from cubio.types import (
 
 from .cube_context import CubeContext
 
-type DataLoaderFunction = Callable[
-    [Path, CubeDims, CubeData, CubeContext], None
-]
-
-DEFAULT_CUBEDIMS = CubeDims.default()
+type DataLoaderFunction = Callable[[Path, CubeDims, CubeData, CubeContext], None]
 
 
 def load_envi_compatible(
@@ -55,9 +52,11 @@ def load_zarr(
     cube_context: CubeContext,
 ) -> None:
     arr = xr.open_zarr(data_fp).data
-    empty_cube_data.cube_dims.vdim = str(arr.dims[0])
-    empty_cube_data.cube_dims.hdim = str(arr.dims[1])
-    empty_cube_data.cube_dims.zdim = str(arr.dims[2])
+    empty_cube_data.cube_dims = CubeDims(
+        vdim=str(arr.dims[0]),
+        hdim=str(arr.dims[1]),
+        zdim=str(arr.dims[2]),
+    )
     empty_cube_data.array = arr
 
 
@@ -78,7 +77,7 @@ def load_gtiff(
         da = xr.DataArray(darr, dims=("Ydim", "Xdim", "Zdim"))
     else:
         raise ValueError(
-            "Loaded data has an invalid number of dimensions: " f"{darr.ndim}."
+            f"Loaded data has an invalid number of dimensions: {darr.ndim}."
         )
     da = da.where(da != nodata, np.nan)
     empty_cube_data.array = da
@@ -115,13 +114,9 @@ class CubeDataLoaderValidator:
         data file path.
         """
         load_from: Path
-        if (search_dir is not None) and (
-            self.cc._retrieval_path == "NoRetrieval"
-        ):
+        if (search_dir is not None) and (self.cc._retrieval_path == "NoRetrieval"):
             load_from = Path(search_dir)
-        elif (self.cc.retrieval_path != "NoRetrieval") and (
-            search_dir is None
-        ):
+        elif (self.cc.retrieval_path != "NoRetrieval") and (search_dir is None):
             load_from = Path(self.cc.retrieval_path).parent
         else:
             raise ValueError(
@@ -137,9 +132,7 @@ class CubeDataLoaderValidator:
     def image_suffix(self, image_data_file: Path) -> ImageSuffix:
         interleave_test = suffix_to_format_map.get(image_data_file.suffix)
 
-        if (interleave_test is not None) and (
-            interleave_test != self.cc.interleave
-        ):
+        if (interleave_test is not None) and (interleave_test != self.cc.interleave):
             raise ValueError(
                 f"Loaded data ({image_data_file}) does not match the"
                 f"registered interleave ({self.cc.interleave})"
@@ -158,11 +151,14 @@ class CubeDataLoader:
     def __init__(
         self,
         cube_context: CubeContext,
-        cube_dims: CubeDims = DEFAULT_CUBEDIMS,
+        cube_dims: CubeDims | None = None,
         json_fp: Path | Literal["NoRetrieval"] = "NoRetrieval",
     ) -> None:
         self.cc = cube_context
-        self.cdims = cube_dims
+        if cube_dims is None:
+            self.cdims = CubeDims.default()
+        else:
+            self.cdims = cube_dims
         self._retrieval_path = json_fp
         self._validator = CubeDataLoaderValidator(cube_context)
 
@@ -187,9 +183,7 @@ class CubeDataLoader:
                 if is_valid_image_suffix(suff):
                     candidate_image_data_files.append((i, suff))
 
-        candidate_image_data_files.sort(
-            key=lambda item: image_suffix_priority[item[1]]
-        )
+        candidate_image_data_files.sort(key=lambda item: image_suffix_priority[item[1]])
 
         image_data_file = candidate_image_data_files[0][0]
 
@@ -207,15 +201,4 @@ class CubeDataLoader:
 
         LOAD_DISPATCH[suffix](image_data_file, self.cdims, dat, self.cc)
 
-        return dat
-        return dat
-        return dat
-        return dat
-        return dat
-        return dat
-        return dat
-        return dat
-        return dat
-        return dat
-        return dat
         return dat
